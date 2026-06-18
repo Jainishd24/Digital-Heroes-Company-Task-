@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Free JSON formatter, validator, and minifier. Format messy API responses instantly — private, fast, no signup.">
+  <title>JSON Pretty — Free Formatter & Validator</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header__brand">
+        <span class="header__logo" aria-hidden="true">{ }</span>
+        <div>
+          <h1 class="header__title">JSON Pretty</h1>
+          <p class="header__tagline">Format, validate & minify JSON — nothing leaves your browser</p>
+        </div>
+      </div>
+      <button type="button" class="btn btn--ghost" id="themeToggle" aria-label="Toggle dark mode">
+        <svg class="icon icon--sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="icon icon--moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </header>
+
+    <div class="toolbar">
+      <div class="toolbar__actions">
+        <button type="button" class="btn btn--primary" id="formatBtn" title="Format JSON (Ctrl+Enter)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h14"/></svg>
+          Format
+        </button>
+        <button type="button" class="btn" id="minifyBtn" title="Minify JSON">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16"/></svg>
+          Minify
+        </button>
+        <button type="button" class="btn" id="validateBtn" title="Validate only">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+          Validate
+        </button>
+        <span class="toolbar__divider"></span>
+        <button type="button" class="btn" id="copyBtn" title="Copy output (Ctrl+Shift+C)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy
+        </button>
+        <button type="button" class="btn" id="pasteBtn" title="Paste from clipboard">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+          Paste
+        </button>
+        <label class="btn btn--file" title="Load JSON file">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          Open file
+          <input type="file" id="fileInput" accept=".json,.txt,application/json" hidden>
+        </label>
+        <button type="button" class="btn" id="clearBtn" title="Clear editor">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          Clear
+        </button>
+      </div>
+      <div class="toolbar__options">
+        <label class="option">
+          <span>Indent</span>
+          <select id="indentSelect">
+            <option value="2" selected>2 spaces</option>
+            <option value="4">4 spaces</option>
+            <option value="tab">Tab</option>
+          </select>
+        </label>
+        <label class="option">
+          <input type="checkbox" id="sortKeysCheck">
+          <span>Sort keys</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="status-bar" id="statusBar" role="status" aria-live="polite">
+      <span class="status-bar__message" id="statusMessage">Paste JSON or drop a .json file to get started</span>
+      <div class="status-bar__stats" id="stats" hidden>
+        <span id="statSize"></span>
+        <span class="status-bar__dot">·</span>
+        <span id="statKeys"></span>
+        <span class="status-bar__dot">·</span>
+        <span id="statDepth"></span>
+      </div>
+    </div>
+
+    <main class="editor-wrap">
+      <div class="drop-overlay" id="dropOverlay" hidden>
+        <p>Drop your JSON file here</p>
+      </div>
+      <div class="editor-panel">
+        <div class="editor-panel__label">Input</div>
+        <div class="editor-container">
+          <div class="line-numbers" id="lineNumbers" aria-hidden="true">1</div>
+          <textarea
+            id="input"
+            class="editor"
+            spellcheck="false"
+            placeholder='{"name": "example", "items": [1, 2, 3]}'
+            aria-label="JSON input"
+          ></textarea>
+        </div>
+      </div>
+      <div class="editor-panel editor-panel--output">
+        <div class="editor-panel__label">Output</div>
+        <pre class="output" id="output" aria-label="Formatted JSON output"><code id="outputCode"></code></pre>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>100% client-side — your data never leaves this page. Built for debugging API responses, config files, and log dumps.</p>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="alert" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
